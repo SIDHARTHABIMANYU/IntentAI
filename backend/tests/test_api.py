@@ -57,7 +57,12 @@ def _tool_call(name, args, call_id="c1"):
 
 
 def _resp(content=None, tool_calls=None):
-    return SimpleNamespace(choices=[SimpleNamespace(message=SimpleNamespace(content=content, tool_calls=tool_calls))])
+    msg = SimpleNamespace(
+        content=content,
+        tool_calls=tool_calls,
+        model_dump=lambda **kw: {"role": "assistant", "content": content or ""},
+    )
+    return SimpleNamespace(choices=[SimpleNamespace(message=msg)])
 
 
 def test_chat_tool_calling(client, monkeypatch):
